@@ -1,0 +1,806 @@
+{
+  "info": {
+    "name": "PracticaProfesional - API REST EV3",
+    "_postman_id": "practica-profesional-ev3-grupo19",
+    "description": "Colección Postman v2.1 para la Evaluación Unidad 3 (IPSS - Grupo 19). Incluye pruebas por perfil Estudiante (estudiante@colegio.cl) y Profesor (profesor@colegio.cl), catálogos de soporte, trazabilidad histórica (Bitácora SQL + Hibernate Envers + MongoDB), concurrencia optimista y validación de errores HTTP 400/401/403/404/405/409.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 · Catálogos y Registro",
+      "item": [
+        {
+          "name": "01 Listar profesores supervisores (Estudiante/Profesor)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{estudianteUser}}", "type": "string" },
+                { "key": "password", "value": "{{userPass}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/catalogos/profesores"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Lista no vacía', () => pm.expect(pm.response.json().length).to.be.at.least(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Listar empresas (Estudiante/Profesor)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{estudianteUser}}", "type": "string" },
+                { "key": "password", "value": "{{userPass}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/catalogos/empresas"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Listar jefes directos por empresa (Estudiante/Profesor)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{estudianteUser}}", "type": "string" },
+                { "key": "password", "value": "{{userPass}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/catalogos/empresas/1/jefes-directos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Empresa TechSur', () => pm.expect(pm.response.json()[0].empresaNombre).to.eql('TechSur Soluciones SpA'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Listar estudiantes (Exclusivo Profesor)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{profesorUser}}", "type": "string" },
+                { "key": "password", "value": "{{profesorPass}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/catalogos/estudiantes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 Registrar nuevo estudiante (Exclusivo Profesor)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{profesorUser}}", "type": "string" },
+                { "key": "password", "value": "{{profesorPass}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rut\": \"20777888-9\",\n  \"nombreCompleto\": \"Valentina Morales\",\n  \"email\": \"valentina.morales@colegio.cl\",\n  \"password\": \"estudiante123\",\n  \"telefono\": \"+56944445555\",\n  \"carrera\": \"Técnico de Nivel Medio en Programación\",\n  \"anioEgreso\": 2026,\n  \"direccion\": \"Av. Independencia 890, Santiago\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/catalogos/estudiantes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "if (data.id) pm.collectionVariables.set('nuevoEstudianteId', String(data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 Eliminar estudiante sin prácticas (Exclusivo Profesor)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{profesorUser}}", "type": "string" },
+                { "key": "password", "value": "{{profesorPass}}", "type": "string" }
+              ]
+            },
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/catalogos/estudiantes/{{nuevoEstudianteId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 · CRUD Perfil Estudiante",
+      "item": [
+        {
+          "name": "01 Crear práctica propia (Estudiante)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{estudianteUser}}", "type": "string" },
+                { "key": "password", "value": "{{userPass}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaInicio\": \"2027-01-10\",\n  \"fechaTermino\": \"2027-03-31\",\n  \"descripcionActividades\": \"Implementación de endpoints REST en Spring Boot y pruebas unitarias con JUnit.\",\n  \"horasTotales\": 360,\n  \"profesorId\": 1,\n  \"empresaId\": 1,\n  \"jefeDirectoId\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/practicas"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.test('Estado inicial PENDIENTE', () => pm.expect(data.estado).to.eql('PENDIENTE'));",
+                  "if (data.id) pm.collectionVariables.set('practicaEstudianteId', String(data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Listar solo mis prácticas (Estudiante)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{estudianteUser}}", "type": "string" },
+                { "key": "password", "value": "{{userPass}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/practicas"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.response.json().forEach(p => pm.expect(p.estudianteNombre).to.eql('Camila Soto'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Consultar detalle de mi práctica",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{estudianteUser}}", "type": "string" },
+                { "key": "password", "value": "{{userPass}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/practicas/{{practicaEstudianteId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 · CRUD Perfil Profesor",
+      "item": [
+        {
+          "name": "01 Crear práctica en nombre de estudiante + nueva empresa/jefe",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{profesorUser}}", "type": "string" },
+                { "key": "password", "value": "{{profesorPass}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaInicio\": \"2027-02-01\",\n  \"fechaTermino\": \"2027-05-01\",\n  \"descripcionActividades\": \"Soporte de arquitectura backend Java, consultas SQL y monitoreo de contenedores.\",\n  \"horasTotales\": 400,\n  \"estado\": \"EN_CURSO\",\n  \"estudianteId\": 3,\n  \"profesorId\": 1,\n  \"rutEmpresa\": \"77123456-7\",\n  \"nombreEmpresa\": \"AndesSoft Ingeniería S.A.\",\n  \"direccionEmpresa\": \"Av. Las Condes 9500, Santiago\",\n  \"telefonoEmpresa\": \"+56224445555\",\n  \"correoEmpresa\": \"talento@andessoft.cl\",\n  \"rubroEmpresa\": \"Consultoría TI\",\n  \"nombreJefeDirecto\": \"Marcela Fuentes\",\n  \"cargoJefeDirecto\": \"Arquitecta de Software\",\n  \"telefonoJefeDirecto\": \"+56988887777\",\n  \"emailJefeDirecto\": \"mfuentes@andessoft.cl\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/practicas"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "if (data.id) pm.collectionVariables.set('practicaProfesorId', String(data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Listar todas las prácticas con filtros (Profesor)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{profesorUser}}", "type": "string" },
+                { "key": "password", "value": "{{profesorPass}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/practicas?estado=EN_CURSO&estudianteId=3"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Solo estado EN_CURSO', () => pm.response.json().forEach(p => pm.expect(p.estado).to.eql('EN_CURSO')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Actualizar práctica con versión optimista (Profesor PUT)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{profesorUser}}", "type": "string" },
+                { "key": "password", "value": "{{profesorPass}}", "type": "string" }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 0,\n  \"fechaInicio\": \"2027-02-01\",\n  \"fechaTermino\": \"2027-05-15\",\n  \"descripcionActividades\": \"Actualización supervisada: desarrollo de endpoints REST, auditoría Envers y pruebas funcionales.\",\n  \"horasTotales\": 450,\n  \"estado\": \"EN_CURSO\",\n  \"estudianteId\": 3,\n  \"profesorId\": 1,\n  \"rutEmpresa\": \"77123456-7\",\n  \"nombreJefeDirecto\": \"Marcela Fuentes\",\n  \"cargoJefeDirecto\": \"Arquitecta de Software\",\n  \"telefonoJefeDirecto\": \"+56988887777\",\n  \"emailJefeDirecto\": \"mfuentes@andessoft.cl\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/practicas/{{practicaProfesorId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Versión incrementada', () => pm.expect(pm.response.json().version).to.eql(1));",
+                  "pm.test('ModificadoPor informado', () => pm.expect(pm.response.json().modificadoPor).to.eql('profesor@colegio.cl'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Cambiar estado práctica (Profesor PATCH)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{profesorUser}}", "type": "string" },
+                { "key": "password", "value": "{{profesorPass}}", "type": "string" }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"FINALIZADA\",\n  \"observacion\": \"Supervisión final completada sin observaciones.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/practicas/{{practicaProfesorId}}/estado"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Estado FINALIZADA', () => pm.expect(pm.response.json().estado).to.eql('FINALIZADA'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 Rechazar reapertura desde FINALIZADA (400 Bad Request)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{profesorUser}}", "type": "string" },
+                { "key": "password", "value": "{{profesorPass}}", "type": "string" }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"EN_CURSO\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/practicas/{{practicaProfesorId}}/estado"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 Eliminar práctica (Profesor DELETE)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{profesorUser}}", "type": "string" },
+                { "key": "password", "value": "{{profesorPass}}", "type": "string" }
+              ]
+            },
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/practicas/{{practicaProfesorId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 · Auditoría y Envers",
+      "item": [
+        {
+          "name": "01 Bitácora general de cambios (Profesor)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{profesorUser}}", "type": "string" },
+                { "key": "password", "value": "{{profesorPass}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auditoria"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Bitácora con registros', () => pm.expect(pm.response.json().length).to.be.at.least(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Bitácora por práctica (verifica conservación de ELIMINAR)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{profesorUser}}", "type": "string" },
+                { "key": "password", "value": "{{profesorPass}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auditoria/practicas/{{practicaProfesorId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const acciones = pm.response.json().map(e => e.accion);",
+                  "pm.test('Incluye traza ELIMINAR', () => pm.expect(acciones).to.include('ELIMINAR'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Revisiones históricas Hibernate Envers (ADD/MOD/DEL)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{profesorUser}}", "type": "string" },
+                { "key": "password", "value": "{{profesorPass}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auditoria/practicas/{{practicaProfesorId}}/revisiones"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const tipos = pm.response.json().map(r => r.tipoRevision);",
+                  "pm.test('Incluye ADD, MOD y DEL', () => { pm.expect(tipos).to.include('ADD'); pm.expect(tipos).to.include('MOD'); pm.expect(tipos).to.include('DEL'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 · Seguridad y Validaciones (400/401/403/404/405/409)",
+      "item": [
+        {
+          "name": "01 Sin autenticación (401 Unauthorized)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/practicas"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('JSON limpio', () => pm.expect(pm.response.json().estado).to.eql(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Estudiante intenta eliminar práctica (403 Forbidden)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{estudianteUser}}", "type": "string" },
+                { "key": "password", "value": "{{userPass}}", "type": "string" }
+              ]
+            },
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/practicas/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Estudiante intenta leer o filtrar práctica ajena (403 Forbidden)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{estudianteUser}}", "type": "string" },
+                { "key": "password", "value": "{{userPass}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/practicas/2"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Estudiante intenta cambiar estado PATCH (403 Forbidden)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{estudianteUser}}", "type": "string" },
+                { "key": "password", "value": "{{userPass}}", "type": "string" }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"FINALIZADA\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/practicas/1/estado"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 Fechas inválidas (400 Bad Request)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{estudianteUser}}", "type": "string" },
+                { "key": "password", "value": "{{userPass}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaInicio\": \"2027-06-01\",\n  \"fechaTermino\": \"2027-04-01\",\n  \"descripcionActividades\": \"Texto de prueba suficientemente largo.\",\n  \"horasTotales\": 360,\n  \"profesorId\": 1,\n  \"empresaId\": 1,\n  \"jefeDirectoId\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/practicas"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 Práctica inexistente o ruta inválida (404 Not Found)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{profesorUser}}", "type": "string" },
+                { "key": "password", "value": "{{profesorPass}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/practicas/99999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 Verbo HTTP no permitido (405 Method Not Allowed)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{profesorUser}}", "type": "string" },
+                { "key": "password", "value": "{{profesorPass}}", "type": "string" }
+              ]
+            },
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/catalogos/profesores"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 405', () => pm.response.to.have.status(405));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 Estudiante RUT duplicado (409 Conflict)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{profesorUser}}", "type": "string" },
+                { "key": "password", "value": "{{profesorPass}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rut\": \"20111222-3\",\n  \"nombreCompleto\": \"Estudiante Duplicado\",\n  \"email\": \"duplicado@colegio.cl\",\n  \"password\": \"clave123\",\n  \"telefono\": \"+56911112222\",\n  \"carrera\": \"Programación\",\n  \"anioEgreso\": 2026\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/catalogos/estudiantes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 Eliminar estudiante con prácticas activas (409 Integridad Referencial)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{profesorUser}}", "type": "string" },
+                { "key": "password", "value": "{{profesorPass}}", "type": "string" }
+              ]
+            },
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/catalogos/estudiantes/2"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "estudianteUser", "value": "estudiante@colegio.cl" },
+    { "key": "userPass", "value": "estudiante123" },
+    { "key": "profesorUser", "value": "profesor@colegio.cl" },
+    { "key": "profesorPass", "value": "profesor123" },
+    { "key": "practicaEstudianteId", "value": "1" },
+    { "key": "practicaProfesorId", "value": "2" },
+    { "key": "nuevoEstudianteId", "value": "4" }
+  ]
+}
